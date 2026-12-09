@@ -296,7 +296,19 @@ export default function EmailNotificationManager() {
         </div>
       )}
 
-      {!isApiConnected && (
+      {isApiConnected ? (
+        <div className="flex items-start gap-2.5 px-4 py-3 rounded-lg text-xs bg-green-50 text-green-900 border border-green-200">
+          <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-green-600" />
+          <div>
+            <p className="font-semibold">
+              Connected{settings.connectedEmail ? `: ${settings.connectedEmail}` : ''}
+            </p>
+            <p className="mt-0.5 text-green-800">
+              Email delivery is connected and ready. Automatic notifications will be sent when users submit forms.
+            </p>
+          </div>
+        </div>
+      ) : (
         <div className="flex items-start gap-2.5 px-4 py-3 rounded-lg text-xs bg-amber-50 text-amber-900 border border-amber-200">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
           <div>
@@ -334,14 +346,21 @@ export default function EmailNotificationManager() {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-gray-100 border border-gray-300 text-gray-800 text-xs font-medium rounded-lg transition-colors disabled:opacity-60"
             >
               <KeyRound className="w-3.5 h-3.5 text-[#e63847]" />
-              {connectingGoogle ? 'Connecting...' : 'Connect with Google'}
+              {connectingGoogle ? 'Connecting...' : isApiConnected ? 'Reconnect Google' : 'Connect with Google'}
             </button>
             <span
-              className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
+              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${
                 isApiConnected ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-800'
               }`}
             >
-              {isApiConnected ? 'API Endpoint / Token Configured' : 'Placeholder Mode (Replace Google API Later)'}
+              {isApiConnected ? (
+                <>
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  Connected
+                </>
+              ) : (
+                'Not Connected (Placeholder Mode)'
+              )}
             </span>
           </div>
         </div>
