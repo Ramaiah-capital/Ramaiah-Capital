@@ -23,11 +23,13 @@ import { createClient } from '@supabase/supabase-js';
 const runtimeConfig =
   typeof window !== 'undefined' ? window.__SUPABASE_CONFIG__ || {} : {};
 
-export const SUPABASE_URL =
-  import.meta.env.VITE_SUPABASE_URL || runtimeConfig.url || '';
+export const SUPABASE_URL = String(
+  import.meta.env.VITE_SUPABASE_URL || runtimeConfig.url || ''
+).trim().replace(/\/+$/, '');
 
-export const SUPABASE_ANON_KEY =
-  import.meta.env.VITE_SUPABASE_ANON_KEY || runtimeConfig.anonKey || '';
+export const SUPABASE_ANON_KEY = String(
+  import.meta.env.VITE_SUPABASE_ANON_KEY || runtimeConfig.anonKey || ''
+).trim();
 
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
