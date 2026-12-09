@@ -1,6 +1,6 @@
 -- Ramaiah Capital — Production Row-Level Security (RLS) Hardening
 --
--- Run this in the Supabase SQL Editor before going live in production.
+-- Run this entire script in the Supabase SQL Editor before going live.
 -- It replaces the permissive development policies in `schema.sql` with
 -- least-privilege policies:
 --   1. Public (`anon`) can read public `site_content` (excluding sensitive
@@ -23,6 +23,7 @@ as $$
       or lower(coalesce(au.data->>'email', '')) = lower(coalesce(auth.jwt()->>'email', ''))
     )
     and coalesce(au.data->>'status', 'active') = 'active'
+    and coalesce((au.data->>'isActive')::boolean, true) = true
   );
 $$;
 
@@ -47,34 +48,71 @@ create policy "Admin write site content"
   using (public.is_active_admin())
   with check (public.is_active_admin());
 
--- ─── Public submission tables (anon INSERT only, admin SELECT/UPDATE/DELETE) ─
-do $$
-declare
-  t text;
-begin
-  foreach t in array array[
-    'loan_applications',
-    'legacy_loan_applications',
-    'career_applications',
-    'contacts',
-    'complaints',
-    'partner_enquiries'
-  ]
-  loop
-    execute format('drop policy if exists "Allow public access" on public.%I', t);
-    execute format('drop policy if exists "Public can submit" on public.%I', t);
-    execute format('drop policy if exists "Admin manage submissions" on public.%I', t);
+-- ─── loan_applications ───────────────────────────────────────────────────────
+drop policy if exists "Allow public access" on public.loan_applications;
+drop policy if exists "Public can submit" on public.loan_applications;
+drop policy if exists "Admin manage submissions" on public.loan_applications;
 
-    execute format(
-      'create policy "Public can submit" on public.%I for insert to anon, authenticated with check (true)',
-      t
-    );
-    execute format(
-      'create policy "Admin manage submissions" on public.%I for all to authenticated using (public.is_active_admin()) with check (public.is_active_admin())',
-      t
-    );
-  end loop;
-end $$;
+create policy "Public can submit"
+  on public.loan_applications for insert to anon, authenticated with check (true);
+create policy "Admin manage submissions"
+  on public.loan_applications for all to authenticated
+  using (public.is_active_admin()) with check (public.is_active_admin());
+
+-- ─── legacy_loan_applications ────────────────────────────────────────────────
+drop policy if exists "Allow public access" on public.legacy_loan_applications;
+drop policy if exists "Public can submit" on public.legacy_loan_applications;
+drop policy if exists "Admin manage submissions" on public.legacy_loan_applications;
+
+create policy "Public can submit"
+  on public.legacy_loan_applications for insert to anon, authenticated with check (true);
+create policy "Admin manage submissions"
+  on public.legacy_loan_applications for all to authenticated
+  using (public.is_active_admin()) with check (public.is_active_admin());
+
+-- ─── career_applications ─────────────────────────────────────────────────────
+drop policy if exists "Allow public access" on public.career_applications;
+drop policy if exists "Public can submit" on public.career_applications;
+drop policy if exists "Admin manage submissions" on public.career_applications;
+
+create policy "Public can submit"
+  on public.career_applications for insert to anon, authenticated with check (true);
+create policy "Admin manage submissions"
+  on public.career_applications for all to authenticated
+  using (public.is_active_admin()) with check (public.is_active_admin());
+
+-- ─── contacts ────────────────────────────────────────────────────────────────
+drop policy if exists "Allow public access" on public.contacts;
+drop policy if exists "Public can submit" on public.contacts;
+drop policy if exists "Admin manage submissions" on public.contacts;
+
+create policy "Public can submit"
+  on public.contacts for insert to anon, authenticated with check (true);
+create policy "Admin manage submissions"
+  on public.contacts for all to authenticated
+  using (public.is_active_admin()) with check (public.is_active_admin());
+
+-- ─── complaints ──────────────────────────────────────────────────────────────
+drop policy if exists "Allow public access" on public.complaints;
+drop policy if exists "Public can submit" on public.complaints;
+drop policy if exists "Admin manage submissions" on public.complaints;
+
+create policy "Public can submit"
+  on public.complaints for insert to anon, authenticated with check (true);
+create policy "Admin manage submissions"
+  on public.complaints for all to authenticated
+  using (public.is_active_admin()) with check (public.is_active_admin());
+
+-- ─── partner_enquiries ───────────────────────────────────────────────────────
+drop policy if exists "Allow public access" on public.partner_enquiries;
+drop policy if exists "Public can submit" on public.partner_enquiries;
+drop policy if exists "Admin manage submissions" on public.partner_enquiries;
+
+create policy "Public can submit"
+  on public.partner_enquiries for insert to anon, authenticated with check (true);
+create policy "Admin manage submissions"
+  on public.partner_enquiries for all to authenticated
+  using (public.is_active_admin()) with check (public.is_active_admin());
 
 -- ─── admin_users (authenticated admins only) ─────────────────────────────────
 drop policy if exists "Allow public access" on public.admin_users;
