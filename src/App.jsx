@@ -1,0 +1,96 @@
+import { HashRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "./contexts/AuthContext";
+import ProtectedRoute from "./components/ProtectedRoute";
+import MainLayout from "./layouts/MainLayout";
+import Home from "./pages/Home";
+import About from "./pages/About";
+import GuidingLight from "./pages/GuidingLight";
+import TopManagement from "./pages/TopManagement";
+import BoardOfDirectors from "./pages/BoardOfDirectors";
+import Products from "./pages/Products";
+import ProductDetail from "./pages/ProductDetail";
+import EmiPage from "./pages/EmiPage";
+import Apply from "./pages/Apply";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Partner from "./pages/Partner";
+import Faq from "./pages/Faq";
+import Policies from "./pages/Policies";
+import PolicyDetail from "./pages/PolicyDetail";
+import Downloads from "./pages/Downloads";
+import Gallery from "./pages/Gallery";
+import Careers from "./pages/Careers";
+import Complaints from "./pages/Complaints";
+import Branches from "./pages/Branches";
+import Contact from "./pages/Contact";
+import LoginPage from "./pages/LoginPage";
+import AdminDashboard from "./pages/AdminDashboard";
+import DynamicSection from "./pages/DynamicSection";
+import NotFound from "./pages/NotFound";
+import ErrorBoundary from "./components/ErrorBoundary";
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <HashRouter>
+        <ErrorBoundary>
+        <Routes>
+          {/* Admin Routes - New unified login */}
+          <Route path="/login" element={<LoginPage />} />
+          
+          {/* Legacy admin login route - redirect to /login */}
+          <Route path="/admin" element={<LoginPage />} />
+          
+          <Route 
+            path="/admin/dashboard" 
+            element={
+              <ProtectedRoute>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }   
+          />
+          <Route 
+            path="/admin/dashboard/:tab" 
+            element={
+              <ProtectedRoute>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }   
+          />
+
+          {/* Public Routes */}
+          <Route element={<MainLayout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/guiding-light" element={<GuidingLight />} />
+            <Route path="/top-management" element={<TopManagement />} />
+            <Route path="/board-of-directors" element={<BoardOfDirectors />} />
+            <Route path="/products" element={<Products />} />
+            <Route path="/products/:slug" element={<ProductDetail />} />
+            <Route path="/emi-calculator" element={<EmiPage />} />
+            <Route path="/apply" element={<Apply />} />
+            <Route path="/customer-login" element={<Login />} />
+            <Route path="/customer-register" element={<Register />} />
+            <Route path="/user/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/partner" element={<Partner />} />
+            <Route path="/faq" element={<Faq />} />
+            <Route path="/policies" element={<Policies />} />
+            <Route path="/policies/:slug" element={<PolicyDetail />} />
+            <Route path="/downloads" element={<Downloads />} />
+            <Route path="/gallery" element={<Gallery />} />
+            <Route path="/careers" element={<Careers />} />
+            <Route path="/careers/:jobId" element={<Careers />} />
+            <Route path="/complaints" element={<Complaints />} />
+            <Route path="/branches" element={<Branches />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/section/:slug" element={<DynamicSection />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+        </ErrorBoundary>
+      </HashRouter>
+    </AuthProvider>
+  );
+}   
+  
