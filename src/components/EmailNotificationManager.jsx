@@ -13,7 +13,7 @@ import {
 import { getAdminUsers } from '../services/userManagementService';
 import { sendTestEmail } from '../services/emailService';
 import { takeSupabaseResults } from '../services/supabaseSync';
-import { supabase, isSupabaseConfigured } from '../services/supabase';
+import { supabase, isSupabaseConfigured, SUPABASE_URL } from '../services/supabase';
 import { setCached } from '../services/dataCache';
 import { useAdminConfirm } from './AdminConfirmModal';
 
@@ -425,7 +425,7 @@ export default function EmailNotificationManager() {
 
           <div>
             <label className="block text-xs font-medium text-gray-700 mb-1">
-              Email API Endpoint (Optional / Edge Function)
+              Email API Endpoint (24/7 Edge Function)
             </label>
             <input
               type="url"
@@ -434,6 +434,15 @@ export default function EmailNotificationManager() {
               placeholder="https://your-project.supabase.co/functions/v1/send-email"
               className={inputClass}
             />
+            {SUPABASE_URL && settings.apiEndpoint !== `${SUPABASE_URL}/functions/v1/send-email` && (
+              <button
+                type="button"
+                onClick={() => updateField('apiEndpoint', `${SUPABASE_URL}/functions/v1/send-email`)}
+                className="mt-1.5 text-xs font-medium text-[#e63847] hover:underline"
+              >
+                Use 24/7 Supabase Edge Function URL
+              </button>
+            )}
           </div>
         </div>
 

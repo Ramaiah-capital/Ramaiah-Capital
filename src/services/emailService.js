@@ -13,7 +13,7 @@ import {
   getCompanyInfo,
 } from './contentService';
 import { whenSupabaseReady } from './supabaseSync';
-import { supabase, isSupabaseConfigured } from './supabase';
+import { supabase, isSupabaseConfigured, SUPABASE_URL, SUPABASE_ANON_KEY } from './supabase';
 import { setCached } from './dataCache';
 import { getAdminUsers } from './userManagementService';
 import { PERMISSIONS } from './permissions';
@@ -86,9 +86,16 @@ export async function sendViaGoogleEmailApi(payload, settings) {
 
   // Option A: Custom backend / Supabase Edge Function / Google Apps Script webhook
   if (settings.apiEndpoint && settings.apiEndpoint.trim()) {
-    const response = await fetch(settings.apiEndpoint.trim(), {
+    const endpoint = settings.apiEndpoint.trim();
+    const headers = { 'Content-Type': 'application/json' };
+    if (SUPABASE_URL && SUPABASE_ANON_KEY && endpoint.startsWith(SUPABASE_URL)) {
+      headers.apikey = SUPABASE_ANON_KEY;
+      headers.Authorization = `Bearer ${SUPABASE_ANON_KEY}`;
+    }
+
+    const response = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({
         provider: 'google_email_api',
         from,
