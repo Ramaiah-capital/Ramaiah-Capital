@@ -5,7 +5,7 @@ import {
   LayoutDashboard, FileText, Image, Users, LogOut, Save, Upload,
   Trash2, Plus, Edit3, Eye, EyeOff, ChevronDown, ChevronRight, ChevronUp, Home,
   Briefcase, HelpCircle, Settings, Layers, MessageSquare, Navigation, GripVertical, Phone, UserCog, MapPin, RefreshCw,
-  Loader2, AlertCircle, CheckCircle2, Mail, AlertTriangle, X,
+  Loader2, AlertCircle, CheckCircle2, Mail, AlertTriangle, X, Handshake,
 } from 'lucide-react';
 import {
   getCompanyInfo, saveCompanyInfo,
@@ -28,7 +28,7 @@ import {
   getImages, saveImages,
 } from '../services/contentService';
 import { PERMISSIONS } from '../services/userManagementService';
-import { getContacts, getComplaints, deleteContact, deleteComplaint } from '../services/customerService';
+import { getContacts, getComplaints, getPartnerEnquiries, deleteContact, deleteComplaint, deletePartnerEnquiry } from '../services/customerService';
 import AccountManagement from '../components/AccountManagement';
 import NavbarSectionManager from '../components/NavbarSectionManager';
 import BranchesManager from '../components/BranchesManager';
@@ -297,6 +297,7 @@ const tabs = [
   { id: 'applications', label: 'Loan Applications', icon: FileText, permission: PERMISSIONS.LOAN_APPLICATIONS },
   { id: 'contacts',   label: 'Contacts',      icon: Mail, permission: PERMISSIONS.CONTACTS },
   { id: 'complaints', label: 'Complaints',    icon: MessageSquare, permission: PERMISSIONS.COMPLAINTS },
+  { id: 'partners',   label: 'Partner Enquiries', icon: Handshake, permission: PERMISSIONS.CONTACTS },
   { id: 'faq',       label: 'FAQ',           icon: HelpCircle, permission: PERMISSIONS.FAQ },
   { id: 'careers',   label: 'Careers',       icon: Briefcase, permission: PERMISSIONS.CAREERS },
   { id: 'career-applications', label: 'Career Applications', icon: FileText, permission: PERMISSIONS.CAREERS },
@@ -330,7 +331,7 @@ const sidebarGroups = [
     type: 'group',
     label: 'Submissions & Enquiries',
     icon: MessageSquare,
-    children: ['contacts', 'complaints', 'testimonials'],
+    children: ['contacts', 'complaints', 'partners', 'testimonials'],
   },
   { id: 'faq', type: 'item' },
   {
@@ -392,6 +393,7 @@ export default function AdminDashboard() {
   const [applicationsData, setApplicationsData] = useState(getLoanApplications);
   const [contactsData,   setContactsData]   = useState(getContacts);
   const [complaintsData, setComplaintsData] = useState(getComplaints);
+  const [partnersData,   setPartnersData]   = useState(getPartnerEnquiries);
   const [contactsPage, setContactsPage] = useState(1);
   const [contactsPageSize, setContactsPageSize] = useState(10);
   const [contactsTotal, setContactsTotal] = useState(() => getContacts().length);
@@ -400,6 +402,10 @@ export default function AdminDashboard() {
   const [complaintsPageSize, setComplaintsPageSize] = useState(10);
   const [complaintsTotal, setComplaintsTotal] = useState(() => getComplaints().length);
   const [expandedComplaintId, setExpandedComplaintId] = useState(null);
+  const [partnersPage, setPartnersPage] = useState(1);
+  const [partnersPageSize, setPartnersPageSize] = useState(10);
+  const [partnersTotal, setPartnersTotal] = useState(() => getPartnerEnquiries().length);
+  const [expandedPartnerId, setExpandedPartnerId] = useState(null);
   const [grievanceData, setGrievanceData] = useState(getGrievanceRedressal);
   const [showGrievanceEditor, setShowGrievanceEditor] = useState(false);
   const [savingGrievance, setSavingGrievance] = useState(false);
@@ -453,6 +459,7 @@ export default function AdminDashboard() {
     setApplicationsData(getLoanApplications());
     setContactsData(getContacts());
     setComplaintsData(getComplaints());
+    setPartnersData(getPartnerEnquiries());
     setFaqData(getFaq());
     setCareersData(getCareersPage());
     setNavbarData(getNavbar());
@@ -484,6 +491,12 @@ export default function AdminDashboard() {
     setComplaintsTotal(res.total);
   };
 
+  const loadPartnersPage = async (page = partnersPage, pageSize = partnersPageSize) => {
+    const res = await fetchPaginatedCollection('partnerEnquiries', { page, pageSize });
+    setPartnersData(res.items);
+    setPartnersTotal(res.total);
+  };
+
   useEffect(() => {
     if (activeTab === 'contacts') {
       loadContactsPage(contactsPage, contactsPageSize).catch(() => {});
@@ -495,6 +508,12 @@ export default function AdminDashboard() {
       loadComplaintsPage(complaintsPage, complaintsPageSize).catch(() => {});
     }
   }, [activeTab, complaintsPage, complaintsPageSize]);
+
+  useEffect(() => {
+    if (activeTab === 'partners') {
+      loadPartnersPage(partnersPage, partnersPageSize).catch(() => {});
+    }
+  }, [activeTab, partnersPage, partnersPageSize]);
 
   // Loan applications are saved by the public Apply form. Keep the admin list
   // in sync when a submission happens in this tab or in another open tab.
@@ -2477,6 +2496,153 @@ export default function AdminDashboard() {
                     </span>
                   </p>
                 </div>
+              </>
+            )}
+
+            {/* ── Partner Enquiries ── */}
+            {activeTab === 'partners' && (
+              <>
+                <div className="flex items-center justify-between gap-4 mb-4">
+                  <div>
+                    <SectionTitle>Partner Enquiries</SectionTitle>
+                    <p className="-mt-2 text-xs text-gray-500">Enquiries submitted through the public Partner With Us page. New submissions appear here automatically.</p>
+                  </div>
+                  <button
+                    onClick={() => loadPartnersPage(partnersPage, partnersPageSize).catch(() => setPartnersData(getPartnerEnquiries()))}
+                    className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                  >
+                    <RefreshCw className="h-4 w-4" /> Refresh
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <p className="text-sm text-blue-600 font-medium">Total Enquiries</p>
+                    <p className="text-2xl font-bold text-blue-900 mt-1">{partnersTotal}</p>
+                  </div>
+                  <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                    <p className="text-sm text-purple-600 font-medium">Partnership Types</p>
+                    <p className="text-2xl font-bold text-purple-900 mt-1">
+                      {new Set(partnersData.map((p) => p.partnershipType).filter(Boolean)).size}
+                    </p>
+                  </div>
+                  <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                    <p className="text-sm text-green-600 font-medium">Latest</p>
+                    <p className="text-base font-semibold text-green-900 mt-1">
+                      {partnersData[0] ? new Date(partnersData[0].createdAt).toLocaleString() : '—'}
+                    </p>
+                  </div>
+                </div>
+
+                {partnersData.length === 0 ? (
+                  <div className="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
+                    <Handshake className="w-12 h-12 mx-auto text-gray-400 mb-3" />
+                    <p className="text-gray-600 font-medium">No partner enquiries yet</p>
+                    <p className="text-sm text-gray-500 mt-1">Submissions from the Partner With Us page will appear here</p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="space-y-3">
+                      {partnersData.map((partner) => {
+                        const isExpanded = expandedPartnerId === partner.id;
+                        return (
+                          <div key={partner.id} className="border border-gray-200 rounded-lg p-4 bg-white">
+                            <div className="flex flex-wrap justify-between items-center gap-3">
+                              <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <h3 className="text-sm font-bold text-gray-900 truncate">
+                                    {partner.organization || 'Unnamed Organization'}
+                                  </h3>
+                                  {partner.partnershipType && (
+                                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800">
+                                      {partner.partnershipType}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-xs text-gray-600 mt-0.5">
+                                  <span className="font-semibold">{partner.contactPerson || 'Unknown'}</span>
+                                  {' · '}
+                                  <span>{partner.phone || '—'}</span>
+                                  {' · '}
+                                  <span>{partner.createdAt ? new Date(partner.createdAt).toLocaleString() : '—'}</span>
+                                </p>
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => setExpandedPartnerId(isExpanded ? null : partner.id)}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium bg-[#fff5f6] text-[#e63847] hover:bg-red-100 transition-colors"
+                                >
+                                  <Eye className="w-3.5 h-3.5" />
+                                  {isExpanded ? 'Hide' : 'View All'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    const ok = await confirm({
+                                      title: 'Delete Partner Enquiry?',
+                                      message: `Delete partner enquiry from ${partner.organization || partner.contactPerson || 'this organization'} permanently?`,
+                                      confirmLabel: 'Delete',
+                                      tone: 'danger',
+                                    });
+                                    if (ok) {
+                                      deletePartnerEnquiry(partner.id);
+                                      loadPartnersPage(partnersPage, partnersPageSize).catch(() => {});
+                                    }
+                                  }}
+                                  className="text-red-500 hover:text-red-700 p-1.5"
+                                  title="Delete enquiry"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+
+                            {isExpanded && (
+                              <div className="mt-3 space-y-3 border-t border-gray-100 pt-3">
+                                <div className="grid sm:grid-cols-2 gap-3 text-xs bg-gray-50 rounded-lg p-3 border border-gray-200">
+                                  <p className="flex items-center gap-2">
+                                    <Mail className="w-3.5 h-3.5 text-gray-500" />
+                                    <span className="text-gray-600">Email:</span>
+                                    <a href={`mailto:${partner.email}`} className="font-medium text-[#e63847] hover:underline break-all">
+                                      {partner.email || '—'}
+                                    </a>
+                                  </p>
+                                  <p className="flex items-center gap-2">
+                                    <Phone className="w-3.5 h-3.5 text-gray-500" />
+                                    <span className="text-gray-600">Phone:</span>
+                                    <a href={`tel:${partner.phone}`} className="font-medium text-[#e63847] hover:underline">
+                                      {partner.phone || '—'}
+                                    </a>
+                                  </p>
+                                  <p>
+                                    <span className="text-gray-600">Contact Person:</span>{' '}
+                                    <span className="font-medium text-gray-800">{partner.contactPerson || '—'}</span>
+                                  </p>
+                                  <p>
+                                    <span className="text-gray-600">Partnership Type:</span>{' '}
+                                    <span className="font-medium text-gray-800">{partner.partnershipType || '—'}</span>
+                                  </p>
+                                </div>
+                                <div className="bg-white rounded-lg p-3 border border-gray-200">
+                                  <h4 className="font-semibold text-gray-700 mb-1 text-xs">Message</h4>
+                                  <p className="text-sm text-gray-700 whitespace-pre-wrap">{partner.message || '—'}</p>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <AdminPagination
+                      page={partnersPage}
+                      pageSize={partnersPageSize}
+                      totalItems={partnersTotal}
+                      onPageChange={setPartnersPage}
+                      onPageSizeChange={(size) => { setPartnersPageSize(size); setPartnersPage(1); }}
+                    />
+                  </>
+                )}
               </>
             )}
 

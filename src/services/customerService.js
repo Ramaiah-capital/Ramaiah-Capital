@@ -88,6 +88,13 @@ export const submitPartnerEnquiry = async (d) => {
 };
 export const getPartnerEnquiries = () => read(COLLECTIONS.partners);
 
+/** Remove a partner enquiry from the cache and Supabase. */
+export function deletePartnerEnquiry(id) {
+  setCached(COLLECTIONS.partners, read(COLLECTIONS.partners).filter((item) => item.id !== id));
+  notifyUpdate();
+  deleteCollectionItem(COLLECTIONS.partners, id);
+}
+
 export const saveComplaint = (d, { sendEmail = true } = {}) => {
   const entry = push(COLLECTIONS.complaints, { ...d, reference: makeComplaintRef() });
   if (sendEmail) triggerSubmissionEmail('complaint', entry).catch(() => {});
