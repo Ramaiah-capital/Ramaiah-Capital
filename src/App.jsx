@@ -1,7 +1,8 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
+import InitialSkeleton from "./components/InitialSkeleton";
 import MainLayout from "./layouts/MainLayout";
 import Home from "./pages/Home";
 import About from "./pages/About";
@@ -26,10 +27,11 @@ import Branches from "./pages/Branches";
 import Contact from "./pages/Contact";
 import LoginPage from "./pages/LoginPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
-import AdminDashboard from "./pages/AdminDashboard";
 import DynamicSection from "./pages/DynamicSection";
 import NotFound from "./pages/NotFound";
 import ErrorBoundary from "./components/ErrorBoundary";
+
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 
 function LegacyHashRedirect() {
   const navigate = useNavigate();
@@ -67,6 +69,7 @@ export default function App() {
       <BrowserRouter>
         <LegacyHashRedirect />
         <ErrorBoundary>
+        <Suspense fallback={<InitialSkeleton />}>
         <Routes>
           {/* Admin Routes */}
           <Route path="/admin/login" element={<LoginPage />} />
@@ -124,6 +127,7 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
+        </Suspense>
         </ErrorBoundary>
       </BrowserRouter>
     </AuthProvider>

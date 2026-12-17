@@ -231,25 +231,31 @@ export async function fetchPaginatedCollection(name, { page = 1, pageSize = 10 }
   };
 }
 
-async function hydrateFromSupabase() {
+async function hydrateSiteContent() {
   if (!supabase) return;
-
-  const [contentResult, ...collectionResults] = await Promise.allSettled([
-    supabase.from('site_content').select('key,data'),
-    ...Object.keys(COLLECTIONS).map((name) =>
-      supabase.from(COLLECTIONS[name].table).select('id,data')
-    ),
-  ]);
-
-  if (contentResult.status === 'fulfilled' && !contentResult.value.error) {
-    (contentResult.value.data || []).forEach((row) => {
+  try {
+    const { data, error } = await supabase.from('site_content').select('key,data');
+    if (error) {
+      console.warn('[Supabase] Could not load website content:', error.message);
+      return;
+    }
+    (data || []).forEach((row) => {
       if (row?.key) setCached(row.key, row.data);
     });
-  } else if (contentResult.status === 'rejected') {
-    console.warn('[Supabase] Could not load website content:', contentResult.reason);
+    notifyUpdate();
+  } catch (reason) {
+    console.warn('[Supabase] Could not load website content:', reason);
   }
+}
 
-  Object.keys(COLLECTIONS).forEach((name, index) => {
+async function hydrateCollections() {
+  if (!supabase) return;
+  const names = Object.keys(COLLECTIONS);
+  const collectionResults = await Promise.allSettled(
+    names.map((name) => supabase.from(COLLECTIONS[name].table).select('id,data'))
+  );
+
+  names.forEach((name, index) => {
     const result = collectionResults[index];
     if (!result || result.status !== 'fulfilled') {
       if (result?.status === 'rejected') {
@@ -267,12 +273,24 @@ async function hydrateFromSupabase() {
   notifyUpdate();
 }
 
+async function hydrateFromSupabase() {
+  if (!supabase) return;
+  await Promise.allSettled([hydrateSiteContent(), hydrateCollections()]);
+}
+
 /**
  * One-time import of data that was previously stored in the browser.
  * Runs only when the corresponding Supabase row/table is empty.
  */
 async function migrateBrowserData() {
   if (!supabase || typeof localStorage === 'undefined') return;
+
+  // Fast exit: skip all network checks if no legacy browser data exists.
+  const hasLegacyContent = CONTENT_KEYS.some((key) => Boolean(localStorage.getItem(key)));
+  const hasLegacyCollections = Object.values(COLLECTIONS).some((cfg) =>
+    Boolean(cfg.legacyLocalKey && localStorage.getItem(cfg.legacyLocalKey))
+  );
+  if (!hasLegacyContent && !hasLegacyCollections) return;
 
   try {
     const { data: existingContent, error } = await supabase
@@ -416,11 +434,14 @@ export function startSupabaseSync() {
       console.warn('[Supabase] Import failed:', error?.message || error);
     }
 
+    // Only await public site_content so the Home page renders in 1 round-trip;
+    // admin/submission collections hydrate in the background.
     try {
-      await hydrateFromSupabase();
+      await hydrateSiteContent();
     } catch (error) {
       console.warn('[Supabase] Initial load failed:', error?.message || error);
     }
+    hydrateCollections().catch(() => {});
 
     // Startup seeding is not part of the next admin "Save All" result.
     takeSupabaseResults().catch(() => {});

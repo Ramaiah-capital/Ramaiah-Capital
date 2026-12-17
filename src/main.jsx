@@ -14,18 +14,18 @@ const root = createRoot(container);
 root.render(<InitialSkeleton />);
 
 (async () => {
-  try {
-    await startSupabaseSync();
-  } catch (error) {
-    console.warn("[Supabase] Startup sync failed:", error?.message || error);
-  }
-
-  try {
-    // Restore a customer Supabase Auth session (separate from the staff one).
-    await initializeCustomerAuth();
-  } catch (error) {
-    console.warn("[Supabase] Customer session restore failed:", error?.message || error);
-  }
+  const timeout = new Promise((resolve) => setTimeout(resolve, 4000));
+  await Promise.race([
+    Promise.allSettled([
+      startSupabaseSync().catch((error) => {
+        console.warn("[Supabase] Startup sync failed:", error?.message || error);
+      }),
+      initializeCustomerAuth().catch((error) => {
+        console.warn("[Supabase] Customer session restore failed:", error?.message || error);
+      }),
+    ]),
+    timeout,
+  ]);
 
   root.render(
     <StrictMode>
