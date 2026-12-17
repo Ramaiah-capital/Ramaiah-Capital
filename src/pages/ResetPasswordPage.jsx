@@ -26,6 +26,7 @@ function extractRecoveryParams() {
 
   return {
     code: search.get('code') || hashParams.get('code') || '',
+    tokenHash: search.get('token_hash') || hashParams.get('token_hash') || '',
     accessToken: hashParams.get('access_token') || search.get('access_token') || '',
     refreshToken: hashParams.get('refresh_token') || search.get('refresh_token') || '',
     type: hashParams.get('type') || search.get('type') || '',
@@ -69,7 +70,7 @@ export default function ResetPasswordPage() {
       });
       subscription = data?.subscription;
 
-      const { code, accessToken, refreshToken, type, errorDesc } = extractRecoveryParams();
+      const { code, tokenHash, accessToken, refreshToken, type, errorDesc } = extractRecoveryParams();
       if (errorDesc) {
         if (active) {
           setError(decodeURIComponent(errorDesc.replace(/\+/g, ' ')));
@@ -79,6 +80,22 @@ export default function ResetPasswordPage() {
       }
 
       try {
+        if (tokenHash) {
+          const { error: otpErr } = await adminAuthClient.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: type || 'recovery',
+          });
+          if (!otpErr && active) {
+            setStage('recovery');
+            return;
+          }
+          if (otpErr && active) {
+            setError(otpErr.message || 'Recovery link expired or invalid. Request a new link below.');
+            setStage('request');
+            return;
+          }
+        }
+
         if (code) {
           const { error: exErr } = await adminAuthClient.auth.exchangeCodeForSession(code);
           if (!exErr && active) {

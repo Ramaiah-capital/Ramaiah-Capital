@@ -36,12 +36,22 @@ function LegacyHashRedirect() {
   useEffect(() => {
     const redirectIfLegacyHash = () => {
       const hash = window.location.hash || "";
+      const search = window.location.search || "";
       if (hash.startsWith("#/")) {
         const target = hash.slice(1) || "/";
         navigate(target, { replace: true });
       } else if (/^#admin(\/|$)/i.test(hash)) {
         const target = `/${hash.slice(1)}`;
         navigate(target, { replace: true });
+      } else if (
+        (hash.includes("type=recovery") ||
+          search.includes("type=recovery") ||
+          hash.includes("otp_expired") ||
+          hash.includes("error_description=") ||
+          search.includes("token_hash=")) &&
+        !window.location.pathname.includes("reset-password")
+      ) {
+        navigate(`/reset-password${search}${hash}`, { replace: true });
       }
     };
     redirectIfLegacyHash();
