@@ -14,7 +14,7 @@ const fullNameOf = (form) =>
   [form.firstName, form.middleName, form.lastName].filter(Boolean).join(" ");
 
 export default function Register() {
-  useSeo("Customer Registration | Ramaiah Capital", "Create your Ramaiah Capital customer account to apply for a loan.");
+  useSeo("Customer Registration | Ramaiah Capital", "Create your Ramaiah Capital customer account to apply for a loan.", { noIndex: true });
   const [form, setForm] = useState(empty);
   const [errors, setErrors] = useState({});
   const [apiError, setApiError] = useState("");

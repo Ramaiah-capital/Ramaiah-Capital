@@ -35,6 +35,7 @@ import AccountManagement from '../components/AccountManagement';
 import NavbarSectionManager from '../components/NavbarSectionManager';
 import BranchesManager from '../components/BranchesManager';
 import PeopleSectionManager from '../components/PeopleSectionManager';
+import useSeo from '../hooks/useSeo';
 import RichTextEditor from '../components/RichTextEditor';
 import CareerApplicationsManager from '../components/CareerApplicationsManager';
 import EmailNotificationManager from '../components/EmailNotificationManager';
@@ -355,6 +356,7 @@ const sidebarGroups = [
 
 // ─── Main component ───────────────────────────────────────────────────────────
 export default function AdminDashboard() {
+  useSeo('Admin Dashboard | Ramaiah Capital', 'Ramaiah Capital Admin Dashboard', { noIndex: true });
   const { tab: routeTab } = useParams();
   const navigate = useNavigate();
   const { logout, currentUser, checkPermission } = useAuth();

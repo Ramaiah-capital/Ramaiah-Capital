@@ -4,8 +4,10 @@ import { useAuth } from '../contexts/AuthContext';
 import { Lock, Mail, AlertCircle, Eye, EyeOff, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { adminAuthClient } from '../services/supabase';
 import { sendAdminPasswordReset, updateOwnAdminPassword } from '../services/userManagementService';
+import useSeo from '../hooks/useSeo';
 
 export default function LoginPage() {
+  useSeo('Admin Login | Ramaiah Capital', 'Staff portal sign in.', { noIndex: true });
   const [mode, setMode] = useState('login'); // 'login' | 'forgot' | 'recovery'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

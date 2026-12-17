@@ -8,7 +8,7 @@ import useSeo from "../hooks/useSeo";
 const empty = { email: "", password: "" };
 
 export default function Login() {
-  useSeo("Customer Login | Ramaiah Capital", "Login to your Ramaiah Capital customer account to apply for a loan.");
+  useSeo("Customer Login | Ramaiah Capital", "Login to your Ramaiah Capital customer account to apply for a loan.", { noIndex: true });
   const [form, setForm] = useState(empty);
   const [errors, setErrors] = useState({});
   const [apiError, setApiError] = useState("");

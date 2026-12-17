@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { adminAuthClient, isSupabaseConfigured } from '../services/supabase';
 import { sendAdminPasswordReset, updateOwnAdminPassword } from '../services/userManagementService';
+import useSeo from '../hooks/useSeo';
 
 function extractRecoveryParams() {
   if (typeof window === 'undefined') return {};
@@ -38,6 +39,7 @@ function extractRecoveryParams() {
 }
 
 export default function ResetPasswordPage() {
+  useSeo('Reset Password | Ramaiah Capital', 'Reset your Ramaiah Capital account password.', { noIndex: true });
   const navigate = useNavigate();
   const [stage, setStage] = useState('checking'); // checking | recovery | request | done
   const [email, setEmail] = useState('');
