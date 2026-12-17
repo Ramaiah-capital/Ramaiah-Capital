@@ -772,7 +772,7 @@ export const DEFAULT_EMAIL_NOTIFICATION_SETTINGS = {
   senderName: 'Ramaiah Capital',
   replyToEmail: '',
   // Placeholders for Google Email API (Gmail API / OAuth2 / Backend endpoint)
-  googleClientId: import.meta.env.VITE_GOOGLE_CLIENT_ID || '275557162783-58ac5hl8dvihvst38n7vph88s4b12j50.apps.googleusercontent.com',
+  googleClientId: import.meta.env.VITE_GOOGLE_CLIENT_ID || '179481092421-7momq8itdk3ahnu7kvr6f2bb91u5eagm.apps.googleusercontent.com',
   googleAccessToken: '',
   apiEndpoint: '',
   // Delivery modes
