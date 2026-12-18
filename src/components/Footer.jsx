@@ -36,33 +36,28 @@ const Col = ({ title, links }) => (
   <div>
     <h3 className="text-sm font-semibold text-white uppercase tracking-wider">{title}</h3>
     <ul className="mt-4 space-y-2.5">
-      {links.map((l) => (
-        <li key={l.label}>
-          <Link to={l.to} className="text-sm text-white/60 hover:text-[#e63847] transition-colors">
-            {l.label}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  </div>
-);
-
-const ExternalCol = ({ title, links }) => (
-  <div>
-    <h3 className="text-sm font-semibold text-white uppercase tracking-wider">{title}</h3>
-    <ul className="mt-4 space-y-2.5">
-      {links.map((l) => (
-        <li key={l.label}>
-          <a
-            href={l.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sm text-white/60 hover:text-[#e63847] transition-colors"
-          >
-            {l.label}
-          </a>
-        </li>
-      ))}
+      {links.map((l, idx) => {
+        const target = String(l.to || l.href || "/").trim();
+        const isExternal = /^https?:\/\//i.test(target);
+        return (
+          <li key={`${l.label}-${idx}`}>
+            {isExternal ? (
+              <a
+                href={target}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-white/60 hover:text-[#e63847] transition-colors"
+              >
+                {l.label}
+              </a>
+            ) : (
+              <Link to={target} className="text-sm text-white/60 hover:text-[#e63847] transition-colors">
+                {l.label}
+              </Link>
+            )}
+          </li>
+        );
+      })}
     </ul>
   </div>
 );
@@ -137,37 +132,26 @@ export default function Footer() {
         <div className="lg:col-span-2">
           <Col
             title="Quick Links"
-            links={[
-              { label: "Home", to: "/" },
-              { label: "About Us", to: "/about" },
-              { label: "Products", to: "/products" },
-              { label: "EMI Calculator", to: "/emi-calculator" },
-              { label: "FAQ", to: "/faq" },
-            ]}
+            links={Array.isArray(footer.quickLinks) ? footer.quickLinks : []}
           />
         </div>
         <div className="lg:col-span-2">
           <Col
             title="Customer Support"
-            links={[
-              { label: "Complaints", to: "/complaints" },
-              { label: "Policies", to: "/policies" },
-              { label: "Downloads", to: "/downloads" },
-              { label: "Careers", to: "/careers" },
-              { label: "Contact Us", to: "/contact" },
-            ]}
+            links={Array.isArray(footer.customerSupportLinks) ? footer.customerSupportLinks : []}
           />
         </div>
-        <div className="sm:col-span-2 lg:col-span-2">
-          <Col title="Products" links={topLevelProducts.map((p) => ({ label: p.name.replace("Ramaiah ", ""), to: `/products/${p.slug}` }))} />
-        </div>
-        <div className="lg:col-span-2">
-          <ExternalCol
-            title="Portals"
-            links={[
-              { label: "RBI Portal", href: "https://rbi.org.in/" },
-              { label: "Sachet Portal", href: "https://sachet.rbi.org.in/sachet/home" },
-            ]}
+        <div className="sm:col-span-2 lg:col-span-3">
+          <Col
+            title="Products"
+            links={
+              Array.isArray(footer.productLinks)
+                ? footer.productLinks
+                : topLevelProducts.map((p) => ({
+                    label: p.name.replace("Ramaiah ", ""),
+                    to: `/products/${p.slug}`,
+                  }))
+            }
           />
         </div>
       </div>

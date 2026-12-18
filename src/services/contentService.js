@@ -738,12 +738,36 @@ export const getBranches = () => {
 export const saveBranches = (data) => save('branches', data);
 
 // ─── Footer ──────────────────────────────────────────────────────────────────
-export const getFooter = () => load('footer', {
-  ctaHeading: "Ready to take the next step?",
-  ctaSubtext: "Submit an application and our team will get in touch with you.",
-  disclaimer: "All loan products are subject to eligibility, verification and applicable approval processes. Information marked as \"to be updated\" is placeholder content pending official company data.",
-  copyright: "© 2026 Ramaiah Capital. All Rights Reserved.",
-});
+export const DEFAULT_FOOTER_QUICK_LINKS = [
+  { label: "Home", to: "/" },
+  { label: "About Us", to: "/about" },
+  { label: "Products", to: "/products" },
+  { label: "EMI Calculator", to: "/emi-calculator" },
+  { label: "FAQ", to: "/faq" },
+];
+
+export const DEFAULT_FOOTER_SUPPORT_LINKS = [
+  { label: "Complaints", to: "/complaints" },
+  { label: "Policies", to: "/policies" },
+  { label: "Downloads", to: "/downloads" },
+  { label: "Careers", to: "/careers" },
+  { label: "Contact Us", to: "/contact" },
+];
+
+export const getFooter = () => {
+  const data = load('footer', {});
+  return {
+    ctaHeading: data.ctaHeading || "Ready to take the next step?",
+    ctaSubtext: data.ctaSubtext || "Submit an application and our team will get in touch with you.",
+    disclaimer: data.disclaimer || "All loan products are subject to eligibility, verification and applicable approval processes. Information marked as \"to be updated\" is placeholder content pending official company data.",
+    copyright: data.copyright || "© 2026 Ramaiah Capital. All Rights Reserved.",
+    quickLinks: Array.isArray(data.quickLinks) ? data.quickLinks : DEFAULT_FOOTER_QUICK_LINKS,
+    customerSupportLinks: Array.isArray(data.customerSupportLinks)
+      ? data.customerSupportLinks
+      : DEFAULT_FOOTER_SUPPORT_LINKS,
+    productLinks: Array.isArray(data.productLinks) ? data.productLinks : null,
+  };
+};
 export const saveFooter = (data) => save('footer', data);
 
 // ─── Images ──────────────────────────────────────────────────────────────────

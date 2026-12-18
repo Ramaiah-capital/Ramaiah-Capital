@@ -3251,6 +3251,101 @@ export default function AdminDashboard() {
                   <Textarea label="Disclaimer Text" value={footerData.disclaimer} onChange={e => setFooterData({...footerData, disclaimer: e.target.value})} rows={3} />
                   <Input label="Copyright Text" value={footerData.copyright} onChange={e => setFooterData({...footerData, copyright: e.target.value})} />
                 </div>
+
+                <div className="mt-6 space-y-6">
+                  {[
+                    { key: 'quickLinks', title: 'Quick Links' },
+                    { key: 'customerSupportLinks', title: 'Customer Support' },
+                    {
+                      key: 'productLinks',
+                      title: 'Products',
+                      autoItems: (products || [])
+                        .filter((p) => p && p.active !== false && !p.parentSlug)
+                        .map((p) => ({
+                          label: String(p.name || '').replace(/^Ramaiah\s+/i, ''),
+                          to: `/products/${p.slug}`,
+                        })),
+                    },
+                  ].map((col) => {
+                    const list = Array.isArray(footerData[col.key])
+                      ? footerData[col.key]
+                      : col.autoItems || [];
+                    const setList = (nextList) =>
+                      setFooterData({ ...footerData, [col.key]: nextList });
+
+                    return (
+                      <div key={col.key} className="rounded-xl border border-gray-200 bg-gray-50/70 p-4 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <h3 className="text-sm font-bold text-gray-900">{col.title} ({list.length})</h3>
+                            {col.key === 'productLinks' && !Array.isArray(footerData.productLinks) && (
+                              <p className="text-xs text-gray-500">Auto-synced from active Loan Products (edit or add to customize).</p>
+                            )}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            {col.key === 'productLinks' && Array.isArray(footerData.productLinks) && (
+                              <button
+                                type="button"
+                                onClick={() => setFooterData({ ...footerData, productLinks: null })}
+                                className="px-2.5 py-1 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100"
+                              >
+                                Reset to Auto-Sync
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setList([...list, { label: '', to: '/' }])}
+                              className="inline-flex items-center gap-1 px-3 py-1 bg-[#fff5f6] text-[#e63847] border border-red-200 rounded-lg text-xs font-semibold hover:bg-red-100"
+                            >
+                              <Plus className="w-3.5 h-3.5" /> Add Link
+                            </button>
+                          </div>
+                        </div>
+
+                        {list.length === 0 ? (
+                          <p className="text-xs text-gray-500 italic">No links in {col.title}. Click Add Link to add one.</p>
+                        ) : (
+                          <div className="space-y-2">
+                            {list.map((link, idx) => (
+                              <div key={idx} className="grid sm:grid-cols-[1fr_1.4fr_auto] gap-2 items-center">
+                                <input
+                                  type="text"
+                                  value={link.label || ''}
+                                  onChange={(e) => {
+                                    const next = [...list];
+                                    next[idx] = { ...next[idx], label: e.target.value };
+                                    setList(next);
+                                  }}
+                                  placeholder="Link Label (e.g. About Us)"
+                                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-[#e63847] focus:border-transparent"
+                                />
+                                <input
+                                  type="text"
+                                  value={link.to || ''}
+                                  onChange={(e) => {
+                                    const next = [...list];
+                                    next[idx] = { ...next[idx], to: e.target.value };
+                                    setList(next);
+                                  }}
+                                  placeholder="/about or https://..."
+                                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white font-mono focus:ring-2 focus:ring-[#e63847] focus:border-transparent"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => setList(list.filter((_, i) => i !== idx))}
+                                  className="p-2 text-red-500 hover:bg-red-50 rounded-lg justify-self-start sm:justify-self-auto"
+                                  title="Remove link"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </>
             )}
 
