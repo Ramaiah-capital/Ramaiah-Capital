@@ -3259,7 +3259,7 @@ export default function AdminDashboard() {
                     {
                       key: 'productLinks',
                       title: 'Products',
-                      autoItems: (products || [])
+                      autoItems: (productsData || [])
                         .filter((p) => p && p.active !== false && !p.parentSlug)
                         .map((p) => ({
                           label: String(p.name || '').replace(/^Ramaiah\s+/i, ''),
